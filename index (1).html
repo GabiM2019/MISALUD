@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Salud y Bienestar</title>
+<meta name="theme-color" content="#1a7fb0">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{color-scheme:light dark;--bg:#f2f9fb;--surface:#fff;--ink:#16262b;--ink2:#52707a;--grid:#dcebef;--axis:#b3cbd2;--s1:#1a7fb0;--on:#fff;--good:#14a58f;--goodtxt:#0b6b5c;--warn:#f18a59;--crit:#dc3c3d;--border:rgba(22,60,72,.12);--tint:rgba(26,127,176,.12);--hd1:#dff1fa;--hd2:#d9f4ee}
+@media (prefers-color-scheme:dark){:root{--bg:#08171b;--surface:#0f2429;--ink:#e8f4f6;--ink2:#8fb0b8;--grid:#1c3a41;--axis:#2f535b;--s1:#4cb8e8;--on:#08171b;--good:#2fc9b0;--goodtxt:#4fd9c0;--border:rgba(255,255,255,.12);--tint:rgba(76,184,232,.18);--hd1:#0f2c36;--hd2:#0f332f}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.wrap{max-width:1000px;margin:0 auto;padding:24px 16px 64px}
+header{background:linear-gradient(135deg,var(--hd1),var(--hd2));border:1px solid var(--border);border-radius:14px;padding:18px 20px}
+header h1{margin:0;font-size:26px;line-height:1.2}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.pair>div{background:var(--bg);border-radius:10px;padding:10px 12px}
+.pair b{display:block;font-size:14px;margin-bottom:4px}
+.strip.s14{margin-bottom:10px}
+.nw{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.nw li{display:flex;gap:10px;align-items:flex-start;background:var(--bg);border-left:4px solid var(--warn);border-radius:8px;padding:8px 12px;font-size:15px}
+.nw i{font-style:normal;font-weight:700;color:var(--warn);width:16px;text-align:center}
+.gr{display:grid;grid-template-columns:minmax(120px,200px) 1fr minmax(90px,130px);gap:10px;align-items:center;padding:5px 0;font-size:14px}
+.gb{display:flex;gap:2px;height:12px}
+.gb i{display:block;border-radius:4px;min-width:6px}
+.day[data-st=ok]{background:var(--tint)}
+header p{margin:6px 0 0;color:var(--ink2);font-size:14px}
+#save-state{font-size:13px;color:var(--ink2);min-height:20px;margin-top:6px}
+section{margin-top:28px}
+h2{font-size:18px;margin:0 0 12px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:20px}
+.tile .lbl{font-size:13px;color:var(--ink2)}
+.tile .val{font-size:28px;font-weight:600;line-height:1.2;margin-top:4px}
+.tile .sub{font-size:13px;color:var(--ink2);margin-top:2px}
+.chip{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:999px;font-size:13px;border:1px solid var(--border);white-space:nowrap}
+.chip i{font-style:normal;font-weight:700}
+.chip[data-st=ok] i{color:var(--goodtxt)}
+.chip[data-st=high] i,.chip[data-st=low] i{color:var(--warn)}
+.chip[data-st=high],.chip[data-st=low]{border-color:var(--warn)}
+.alerts{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+.alert{all:unset;box-sizing:border-box;cursor:pointer;background:var(--surface);border:1px solid var(--border);border-left:4px solid var(--warn);border-radius:10px;padding:12px;display:block}
+.alert:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--s1);outline-offset:2px}
+.alert b{display:block;font-size:15px}
+.alert .big{font-size:22px;font-weight:600;margin:4px 0}
+.alert small{color:var(--ink2);display:block;margin-bottom:6px}
+.muted{color:var(--ink2);font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+label{font-size:13px;color:var(--ink2);display:flex;flex-direction:column;gap:4px}
+input,select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--axis);border-radius:8px;padding:8px 10px;min-height:40px}
+button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid var(--axis);background:var(--surface);color:var(--ink);padding:8px 14px;min-height:40px}
+button.primary{background:var(--s1);border-color:var(--s1);color:var(--on)}
+button.link{border:0;background:none;color:var(--ink2);padding:4px 8px;min-height:0;text-decoration:underline;font-size:13px}
+.chartbox{position:relative;margin-top:12px}
+svg{width:100%;height:auto;display:block}
+svg text{fill:var(--ink2);font:12px system-ui,sans-serif}
+#tip{position:absolute;pointer-events:none;background:var(--surface);border:1px solid var(--border);box-shadow:0 2px 10px rgba(0,0,0,.15);border-radius:8px;padding:8px 10px;font-size:13px;line-height:1.4;transform:translate(-50%,-110%);white-space:nowrap;display:none;z-index:2}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--grid)}
+th{color:var(--ink2);font-weight:500;font-size:13px}
+td.n{font-variant-numeric:tabular-nums}
+tr.g td{background:var(--bg);font-weight:600;font-size:13px;color:var(--ink2)}
+.scroll{overflow-x:auto}
+.checks{display:grid;gap:8px}
+.checks label{flex-direction:row;align-items:center;gap:10px;font-size:15px;color:var(--ink);background:var(--bg);border-radius:8px;padding:8px 10px}
+.checks input{width:20px;height:20px;min-height:0}
+.strip{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px;margin-top:8px}
+.day{border:1px solid var(--border);border-radius:6px;padding:4px 2px;text-align:center;font-size:12px;line-height:1.3;background:var(--bg)}
+.day b{display:block;font-size:13px}
+.day[data-st=ok]{border-color:var(--good)}
+.day[data-st=part]{border-color:var(--warn)}
+.day[data-st=today]{outline:2px solid var(--s1)}
+.meds li{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--grid)}
+.meds{list-style:none;padding:0;margin:0}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+details{margin-top:10px}
+summary{cursor:pointer;color:var(--ink2);font-size:14px}
+.note{font-size:13px;color:var(--ink2);margin-top:28px;border-top:1px solid var(--grid);padding-top:12px}
+.err{color:var(--crit);font-size:14px;min-height:20px}
+@media (max-width:560px){.strip{grid-template-columns:repeat(7,minmax(0,1fr))}}
+[hidden]{display:none!important}
+#tabs{position:sticky;top:0;z-index:5;display:flex;gap:6px;overflow-x:auto;padding:10px 0 8px;margin-top:12px;background:var(--bg)}
+#tabs button{white-space:nowrap;border-radius:999px;padding:8px 16px}
+#tabs button[aria-current=page]{background:var(--s1);border-color:var(--s1);color:var(--on)}
+.seg{display:flex;gap:6px;margin-bottom:8px}
+.seg button{padding:6px 12px;min-height:36px;border-radius:999px;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--s1);border-color:var(--s1);color:var(--on)}
+.goto{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.goto button{text-align:left;padding:14px;border-radius:12px;background:var(--surface);font-size:16px;font-weight:600;line-height:1.3}
+.goto small{display:block;font-weight:400;color:var(--ink2);font-size:13px;margin-top:2px}
+.leg{font-size:13px;color:var(--ink2);margin:4px 0 0}
+textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--axis);border-radius:8px;padding:8px 10px;width:100%;min-width:200px}
+.meds li.editing{display:block}
+.meds li .body{flex:1;min-width:0}
+.acts{display:flex;gap:2px;flex-shrink:0}
+.meds li.done .body{text-decoration:line-through;color:var(--ink2)}
+.chk{display:flex;gap:10px;align-items:flex-start}
+.chk input[type=checkbox]{width:20px;height:20px;min-height:0;margin-top:3px;flex-shrink:0}
+.cf{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--ink2);margin-top:4px}
+.cf input{width:18px;height:18px;min-height:0}
+.wrapt{white-space:pre-wrap;font-size:14px}
+.big2{font-size:22px;font-weight:600}
+</style>
+
+<div class="wrap">
+<header>
+  <h1>Salud y Bienestar</h1>
+  <p>Laboratorio, medicación, actividad física, turnos y estudios en un solo lugar. Tus datos se guardan solo en este teléfono.</p>
+  <div id="save-state" role="status" aria-live="polite"></div>
+</header>
+
+<nav id="tabs" aria-label="Secciones">
+  <button type="button" data-go="inicio">Inicio</button>
+  <button type="button" data-go="lab">Laboratorio</button>
+  <button type="button" data-go="med">Medicación</button>
+  <button type="button" data-go="act">Actividad</button>
+  <button type="button" data-go="ctl">Turnos</button>
+  <button type="button" data-go="est">Estudios</button>
+  <button type="button" data-go="mas">Copia</button>
+</nav>
+<datalist id="areas"><option value="Nefrología"><option value="Psicología"><option value="Nutrición"><option value="Clínica médica"><option value="Ecografía"><option value="Laboratorio"><option value="Odontología"><option value="Cardiología"><option value="Ginecología"><option value="Dermatología"><option value="Oftalmología"></datalist>
+
+<div class="tiles" data-tab="inicio" data-dyn id="tiles"></div>
+
+<section data-tab="inicio">
+  <h2>Historial y gráficos</h2>
+  <div class="goto">
+    <button type="button" data-go="lab">Laboratorio<small>Evolución de cada estudio</small></button>
+    <button type="button" data-go="med">Medicación<small>Cumplimiento por día o semana</small></button>
+    <button type="button" data-go="act">Actividad física<small>Minutos de cardio y fuerza</small></button>
+    <button type="button" data-go="ctl">Turnos y controles<small>Preguntas, pendientes y recetas</small></button>
+    <button type="button" data-go="est">Estudios complementarios<small>Ecografías y otros</small></button>
+  </div>
+</section>
+
+<section data-tab="inicio">
+  <h2>Mi trasplante</h2>
+  <div class="card" data-dyn id="tx-card"></div>
+</section>
+
+<section data-tab="inicio">
+  <h2>Alertas</h2>
+  <div class="card" style="margin-bottom:12px"><h3 style="margin:0 0 8px;font-size:16px">Pendientes de hoy</h3><div data-dyn id="now-alerts"></div></div>
+  <h3 style="margin:16px 0 8px;font-size:16px">Valores fuera del rango del laboratorio</h3>
+  <div data-dyn id="alerts"></div>
+  <div class="card" style="margin-top:12px" data-dyn id="gauge"></div>
+</section>
+
+<section data-tab="lab">
+  <h2>Historial de laboratorio</h2>
+  <div class="card">
+    <div class="row">
+      <label>Estudio <select id="an-sel" data-dyn></select></label>
+      <span id="an-unit" class="muted"></span>
+    </div>
+    <div class="chartbox"><div data-dyn id="chart"></div><div id="tip" role="tooltip"></div></div>
+    <p class="muted" id="chart-note"></p>
+    <div id="rng-box" hidden>
+      <form id="rng-form" class="row">
+        <label>Mínimo objetivo <input id="rng-min" inputmode="decimal" placeholder="ej. 5"></label>
+        <label>Máximo objetivo <input id="rng-max" inputmode="decimal" placeholder="ej. 8"></label>
+        <button class="primary" type="submit">Guardar rango</button>
+      </form>
+      <p class="muted">Este estudio no trae rango en el informe. Cargá el que te indique tu equipo médico.</p>
+    </div>
+    <details><summary>Ver datos de este gráfico</summary><div class="scroll" data-dyn id="chart-table"></div></details>
+  </div>
+</section>
+
+<section data-tab="lab">
+  <h2>Cargar un resultado nuevo</h2>
+  <form id="lab-form" class="card">
+    <div class="row">
+      <label>Fecha del estudio <input type="date" id="lab-date"></label>
+      <label>Estudio <select id="lab-an" data-dyn></select></label>
+      <label>Resultado <input id="lab-val" inputmode="decimal" placeholder="ej. 7,0" size="8"></label>
+      <button class="primary" type="submit">Agregar</button>
+    </div>
+    <div id="new-an" class="row" hidden style="margin-top:10px">
+      <label>Nombre <input id="lab-name" placeholder="ej. Creatinina"></label>
+      <label>Unidad <input id="lab-unit" placeholder="ej. mg/dL" size="8"></label>
+      <label>Mínimo <input id="lab-min" inputmode="decimal" size="6"></label>
+      <label>Máximo <input id="lab-max" inputmode="decimal" size="6"></label>
+    </div>
+    <div class="err" id="lab-msg" role="alert"></div>
+  </form>
+</section>
+
+<section data-tab="lab">
+  <h2>Todos los resultados</h2>
+  <div class="card">
+    <div class="row"><label>Laboratorio del día <select id="tbl-date" data-dyn></select></label>
+    <button class="link" data-act="del-lab" id="del-lab" type="button">Eliminar este laboratorio</button></div>
+    <div class="scroll" style="margin-top:10px" data-dyn id="tbl"></div>
+  </div>
+</section>
+
+<section data-tab="med">
+  <h2>Medicación</h2>
+  <div class="grid2">
+    <div class="card">
+      <h3 style="margin:0 0 8px;font-size:16px">Tomas de hoy</h3>
+      <div data-dyn id="meds-today"></div>
+      <h3 style="margin:16px 0 0;font-size:16px">Últimos 14 días</h3>
+      <div data-dyn id="meds-strip"></div>
+    </div>
+    <div class="card">
+      <h3 style="margin:0 0 8px;font-size:16px">Mi medicación</h3>
+      <div data-dyn id="meds-list"></div>
+      <form id="med-form" style="margin-top:12px">
+        <div class="row">
+          <label>Medicamento <input id="med-name" placeholder="nombre" size="14"></label>
+          <label>Dosis <input id="med-dose" placeholder="ej. 2 mg" size="8"></label>
+          <label>Horarios <input id="med-times" placeholder="08:00, 20:00" size="12"></label>
+          <button class="primary" type="submit">Agregar</button>
+        </div>
+        <div class="err" id="med-msg" role="alert"></div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<section data-tab="med">
+  <h2>Historial de medicación</h2>
+  <div class="card"><div class="seg" role="group" aria-label="Período"><button type="button" data-r="7">7 días</button><button type="button" data-r="30">30 días</button><button type="button" data-r="90">90 días</button></div><div data-dyn id="hist-med"></div></div>
+</section>
+
+<section data-tab="act">
+  <h2>Actividad física</h2>
+  <div class="grid2">
+    <div class="card">
+      <h3 style="margin:0 0 8px;font-size:16px">Hoy</h3>
+      <div data-dyn id="act-today"></div>
+      <h3 style="margin:16px 0 4px;font-size:16px">Últimos 14 días</h3>
+      <div data-dyn id="act-strip"></div>
+      <div data-dyn id="act-week"></div>
+    </div>
+    <div class="card">
+      <h3 style="margin:0 0 8px;font-size:16px">Registrar actividad</h3>
+      <form id="act-form">
+        <div class="row">
+          <label>Fecha <input type="date" id="act-date"></label>
+          <label>Tipo <select id="act-type"><option value="caminata">Caminata</option><option value="bici">Bicicleta</option><option value="fuerza">Ejercicios de fuerza</option></select></label>
+          <label>Minutos <input id="act-min" inputmode="numeric" size="5" placeholder="ej. 30"></label>
+          <label>Km (opcional) <input id="act-km" inputmode="decimal" size="5" placeholder="ej. 3,5"></label>
+        </div>
+        <div class="row" style="margin-top:10px">
+          <label style="flex:1;min-width:180px">Nota (opcional) <input id="act-note" placeholder="cómo te sentiste, qué rutina hiciste"></label>
+          <button class="primary" type="submit">Agregar</button>
+        </div>
+        <div class="err" id="act-msg" role="alert"></div>
+      </form>
+      <h3 style="margin:8px 0 4px;font-size:16px">Últimos registros</h3>
+      <div data-dyn id="act-list"></div>
+    </div>
+  </div>
+</section>
+
+<section data-tab="act">
+  <h2>Historial de actividad</h2>
+  <div class="card"><div class="seg" role="group" aria-label="Período"><button type="button" data-r="7">7 días</button><button type="button" data-r="30">30 días</button><button type="button" data-r="90">90 días</button></div><div data-dyn id="hist-act"></div></div>
+</section>
+
+<section data-tab="ctl">
+  <h2>Turnos y controles</h2>
+  <div class="card">
+    <p class="muted" style="margin-top:0">Nefrología, psicología, nutrición, estudios y lo que necesites. Tildá "Turno confirmado" cuando lo confirmes.</p>
+    <div data-dyn id="list-turnos"></div>
+  </div>
+</section>
+
+<section data-tab="ctl">
+  <h2>Preguntas para el próximo control</h2>
+  <div class="card"><div data-dyn id="list-preguntas"></div></div>
+</section>
+
+<section data-tab="ctl">
+  <h2>Pendientes para el próximo control</h2>
+  <div class="card"><div data-dyn id="list-pendientes"></div></div>
+</section>
+
+<section data-tab="ctl">
+  <h2>Recetas y planillas para el próximo control</h2>
+  <div class="card"><div data-dyn id="list-recetas"></div></div>
+</section>
+
+<section data-tab="est">
+  <h2>Estudios complementarios</h2>
+  <div class="card">
+    <p class="muted" style="margin-top:0">Ecografías, radiografías y otros estudios. Anotá el tipo, la fecha y lo que dice el informe. Los análisis de laboratorio van en la pestaña Laboratorio.</p>
+    <div data-dyn id="list-estudios"></div>
+  </div>
+</section>
+
+<section data-tab="mas">
+  <h2>Copia de seguridad y avisos</h2>
+  <div class="card">
+    <p class="muted" style="margin-top:0">Tus datos viven solo en este teléfono. Si cambiás de teléfono o borrás los datos del navegador, se pierden. Descargá una copia de vez en cuando.</p>
+    <div class="row">
+      <button type="button" id="btn-export">Descargar copia</button>
+      <button type="button" id="btn-import">Cargar copia</button>
+      <input type="file" id="file-in" accept=".json,application/json" hidden>
+      <button type="button" id="btn-notif">Activar avisos de medicación</button>
+    </div>
+    <p class="muted" style="margin-bottom:0">Los avisos de medicación solo suenan si la app está abierta o activa en segundo plano. No reemplazan una alarma del reloj.</p>
+    <div class="err" id="bk-msg" role="alert"></div>
+  </div>
+</section>
+
+<p class="note">Los rangos son los que figuran en cada informe de laboratorio. Este panel muestra tendencias y marca valores fuera de rango, pero no interpreta resultados: eso es tarea de tu equipo médico. Ante cualquier duda o síntoma, consultá con ellos.</p>
+</div>
+
+<script type="application/json" id="state">{"labs":[],"analytes":{"leu":{"name":"Leucocitos","unit":"10³/µL","min":4.5,"max":10,"group":"Hemograma"},"eri":{"name":"Eritrocitos","unit":"10⁶/µL","min":4,"max":5.2,"group":"Hemograma"},"hto":{"name":"Hematocrito","unit":"%","min":36,"max":46,"group":"Hemograma"},"hb":{"name":"Hemoglobina","unit":"g/dL","min":12,"max":16,"group":"Hemograma"},"vcm":{"name":"VCM","unit":"fl","min":80,"max":99,"group":"Hemograma"},"hcm":{"name":"HCM","unit":"pg","min":26,"max":34,"group":"Hemograma"},"chcm":{"name":"CHCM","unit":"g/dL","min":31,"max":36,"group":"Hemograma"},"rdw":{"name":"RDW-CV","unit":"%","min":11.5,"max":15,"group":"Hemograma"},"seg":{"name":"Neutrófilos segmentados","unit":"%","min":48,"max":70,"group":"Fórmula leucocitaria"},"segA":{"name":"Neutrófilos segmentados (abs.)","unit":"10³/µL","min":1.5,"max":7.5,"group":"Fórmula leucocitaria"},"cay":{"name":"Neutrófilos en cayados","unit":"%","min":0,"max":1,"group":"Fórmula leucocitaria"},"cayA":{"name":"Neutrófilos en cayados (abs.)","unit":"10³/µL","min":0,"max":0.4,"group":"Fórmula leucocitaria"},"eos":{"name":"Eosinófilos","unit":"%","min":0,"max":4,"group":"Fórmula leucocitaria"},"eosA":{"name":"Eosinófilos (abs.)","unit":"10³/µL","min":0,"max":0.5,"group":"Fórmula leucocitaria"},"bas":{"name":"Basófilos","unit":"%","min":0,"max":2,"group":"Fórmula leucocitaria"},"basA":{"name":"Basófilos (abs.)","unit":"10³/µL","min":0,"max":0.1,"group":"Fórmula leucocitaria"},"linf":{"name":"Linfocitos","unit":"%","min":25,"max":45,"group":"Fórmula leucocitaria"},"linfA":{"name":"Linfocitos (abs.)","unit":"10³/µL","min":1.5,"max":4.5,"group":"Fórmula leucocitaria"},"mon":{"name":"Monocitos","unit":"%","min":0,"max":15,"group":"Fórmula leucocitaria"},"monA":{"name":"Monocitos (abs.)","unit":"10³/µL","min":0,"max":0.9,"group":"Fórmula leucocitaria"},"blast":{"name":"Blastos","unit":"%","min":0,"max":0,"group":"Células inmaduras y reactivas"},"blastA":{"name":"Blastos (abs.)","unit":"10³/µL","min":0,"max":0,"group":"Células inmaduras y reactivas"},"prom":{"name":"Promielocitos","unit":"%","min":0,"max":0,"group":"Células inmaduras y reactivas"},"promA":{"name":"Promielocitos (abs.)","unit":"10³/µL","min":0,"max":0,"group":"Células inmaduras y reactivas"},"miel":{"name":"Mielocitos","unit":"%","min":0,"max":0,"group":"Células inmaduras y reactivas"},"mielA":{"name":"Mielocitos (abs.)","unit":"10³/µL","min":0,"max":0,"group":"Células inmaduras y reactivas"},"meta":{"name":"Metamielocitos","unit":"%","min":0,"max":0,"group":"Células inmaduras y reactivas"},"metaA":{"name":"Metamielocitos (abs.)","unit":"10³/µL","min":0,"max":0,"group":"Células inmaduras y reactivas"},"react":{"name":"Linfocitos reactivos","unit":"%","min":0,"max":0,"group":"Células inmaduras y reactivas"},"reactA":{"name":"Linfocitos reactivos (abs.)","unit":"10³/µL","min":0,"max":0.1,"group":"Células inmaduras y reactivas"},"plaq":{"name":"Recuento plaquetario","unit":"10³/µL","min":150,"max":450,"group":"Plaquetas"},"vpm":{"name":"Volumen plaquetario medio","unit":"fl","min":9.1,"max":12.1,"group":"Plaquetas"},"gluc":{"name":"Glucemia","unit":"mg/dL","min":70,"max":100,"group":"Química sanguínea"},"ure":{"name":"Uremia","unit":"mg/dL","min":17,"max":49,"group":"Química sanguínea"},"crea":{"name":"Creatinina","unit":"mg/dL","min":0.5,"max":0.9,"group":"Química sanguínea"},"na":{"name":"Sodio","unit":"mEq/L","min":135,"max":145,"group":"Química sanguínea"},"k":{"name":"Potasio","unit":"mEq/L","min":3.5,"max":5,"group":"Química sanguínea"},"cl":{"name":"Cloro","unit":"mEq/L","min":96,"max":106,"group":"Química sanguínea"},"col":{"name":"Colesterol total","unit":"mg/dL","min":0,"max":200,"group":"Química sanguínea"},"tg":{"name":"Triglicéridos","unit":"mg/dL","min":0,"max":150,"group":"Química sanguínea"},"got":{"name":"GOT (AST)","unit":"U/L","min":5,"max":32,"group":"Función hepática"},"gpt":{"name":"GPT (ALT)","unit":"U/L","min":3,"max":33,"group":"Función hepática"},"ggt":{"name":"GGT","unit":"U/L","min":3,"max":40,"group":"Función hepática"},"bild":{"name":"Bilirrubina directa","unit":"mg/dL","min":0.18,"max":0.3,"group":"Función hepática"},"bili":{"name":"Bilirrubina indirecta","unit":"mg/dL","min":0.35,"max":0.7,"group":"Función hepática"},"bilt":{"name":"Bilirrubina total","unit":"mg/dL","min":0.15,"max":0.9,"group":"Función hepática"},"fal":{"name":"Fosfatasa alcalina","unit":"U/L","min":35,"max":104,"group":"Función hepática"},"fe":{"name":"Hierro","unit":"ng/mL","min":15,"max":150,"group":"Hierro"},"fer":{"name":"Ferritina","unit":"ng/mL","min":15,"max":150,"group":"Hierro"},"trf":{"name":"Transferrina","unit":"mg/dL","min":200,"max":360,"group":"Hierro"},"sat":{"name":"Saturación de transferrina","unit":"%","min":20,"max":55,"group":"Hierro"},"ph":{"name":"pH","unit":"","min":4.6,"max":8,"group":"Orina"},"dens":{"name":"Densidad","unit":"","min":null,"max":null,"group":"Orina"},"epi":{"name":"Células epiteliales planas","unit":"/campo","min":null,"max":null,"group":"Orina"},"leuO":{"name":"Leucocitos en orina","unit":"/campo","min":null,"max":null,"group":"Orina"},"hemO":{"name":"Hematíes en orina","unit":"/campo","min":null,"max":null,"group":"Orina"},"ipc":{"name":"Índice proteína/creatinina (mg/mg)","unit":"","min":0.02,"max":0.2,"group":"Orina"},"ipcg":{"name":"Relación proteína/creatinina (mg/g)","unit":"mg/g","min":null,"max":150,"group":"Orina"},"creaO":{"name":"Creatinina en orina","unit":"mg/dL","min":null,"max":null,"group":"Orina"},"protO":{"name":"Proteínas en orina","unit":"mg/L","min":null,"max":null,"group":"Orina"},"tacro":{"name":"Tacrolimus (FK)","unit":"ng/mL","min":null,"max":null,"group":"Inmunosupresores","custom":true}},"meds":[],"log":{},"activity":[],"ui":{"sel":"hb"},"turnos":[],"preguntas":[],"pendientes":[],"recetas":[],"estudios":[],"trasplante":null}</script>
+
+<script>
+const DEF = JSON.parse(document.getElementById('state').textContent), KEY = 'miSalud.v1';
+function uid() { return 'x' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); }
+function normalize(x) { const o = Object.assign({}, DEF, x || {}); o.analytes = Object.assign({}, DEF.analytes, (x && x.analytes) || {}); ['labs', 'meds', 'activity', 'turnos', 'preguntas', 'pendientes', 'recetas', 'estudios'].forEach(k => { if (!Array.isArray(o[k])) o[k] = []; }); o.log = o.log || {}; if (o.control && o.control.date) { o.turnos.push({id: uid(), area: o.control.note || 'Control', date: o.control.date, time: '', note: '', conf: false}); } o.control = null; if (!o.trasplante) o.trasplante = null; o.ui = o.ui || {sel: 'hb'}; if (!o.analytes[o.ui.sel]) o.ui.sel = 'hb'; return o; }
+let S; try { S = normalize(JSON.parse(localStorage.getItem(KEY))); } catch (e) { S = normalize(null); }
+function persist() { try { localStorage.setItem(KEY, JSON.stringify(S)); return true; } catch (e) { return false; } }
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtDate = iso => iso.split('-').reverse().join('/');
+const fmtNum = n => Number(n).toLocaleString('es-AR', {maximumFractionDigits: 3});
+const pad = n => String(n).padStart(2, '0');
+const todayISO = () => { const d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+const addDays = (iso, n) => { const d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + n); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+const dayDiff = (a, b) => Math.round((Date.parse(b + 'T00:00:00Z') - Date.parse(a + 'T00:00:00Z')) / 864e5);
+const ST = {ok: ['✓', 'Dentro del rango'], high: ['▲', 'Alto'], low: ['▼', 'Bajo'], none: ['–', 'Sin rango']};
+const chip = st => '<span class="chip" data-st="' + st + '"><i aria-hidden="true">' + ST[st][0] + '</i>' + ST[st][1] + '</span>';
+const status = (an, v) => (an.min == null && an.max == null) ? 'none' : (an.min != null && v < an.min) ? 'low' : (an.max != null && v > an.max) ? 'high' : 'ok';
+const rangeTxt = an => (an.min == null && an.max == null) ? 'sin rango' : fmtNum(an.min ?? '') + ' – ' + fmtNum(an.max ?? '');
+const labs = () => S.labs.slice().sort((a, b) => a.date < b.date ? -1 : 1);
+const latestLab = () => { const l = labs(); return l[l.length - 1]; };
+let tblDate = null, armed = null, art = null, timer = null;
+
+function fillSelects() {
+  const groups = {};
+  Object.entries(S.analytes).forEach(([k, a]) => (groups[a.group] = groups[a.group] || []).push([k, a]));
+  const opts = Object.entries(groups).map(([g, items]) => '<optgroup label="' + esc(g) + '">' + items.map(([k, a]) => '<option value="' + k + '">' + esc(a.name) + '</option>').join('') + '</optgroup>').join('');
+  const prev = $('lab-an').value;
+  $('an-sel').innerHTML = opts; $('an-sel').value = S.ui.sel;
+  $('lab-an').innerHTML = opts + '<option value="__new">Otro estudio…</option>';
+  if (prev) $('lab-an').value = prev;
+  const ds = labs().map(l => l.date).reverse();
+  if (!tblDate || !ds.includes(tblDate)) tblDate = ds[0] || null;
+  $('tbl-date').innerHTML = ds.map(d => '<option value="' + d + '">' + fmtDate(d) + '</option>').join('');
+  if (tblDate) $('tbl-date').value = tblDate;
+}
+
+function renderTiles() {
+  const ll = latestLab(); let h = '';
+  if (ll) {
+    const t = todayISO(), dd = dayDiff(ll.date, t);
+    let tot = 0, out = 0;
+    Object.entries(ll.values).forEach(([k, v]) => { const a = S.analytes[k]; if (!a) return; const s = status(a, v); if (s !== 'none') { tot++; if (s !== 'ok') out++; } });
+    h += '<div class="card tile"><div class="lbl">Último laboratorio</div><div class="val">' + fmtDate(ll.date) + '</div><div class="sub">' + (dd <= 0 ? 'hoy' : 'hace ' + dd + (dd === 1 ? ' día' : ' días')) + '</div></div>';
+    h += '<div class="card tile"><div class="lbl">Fuera de rango</div><div class="val">' + out + ' <span style="font-size:16px;font-weight:400;color:var(--ink2)">de ' + tot + '</span></div><div class="sub">según el laboratorio</div></div>';
+    const tk = labs().filter(l => l.values.tacro != null).pop();
+    h += '<div class="card tile"><div class="lbl">Tacrolimus (último)</div><div class="val">' + (tk ? fmtNum(tk.values.tacro) + ' <span style="font-size:16px;font-weight:400;color:var(--ink2)">ng/mL</span>' : '–') + '</div><div class="sub">' + (tk ? fmtDate(tk.date) : 'sin dato') + '</div></div>';
+  }
+  const up = S.turnos.filter(x => x.date >= todayISO()).sort((a, b) => (a.date + (a.time || '')) < (b.date + (b.time || '')) ? -1 : 1)[0];
+  h += '<div class="card tile"><div class="lbl">Próximo turno</div><div class="val">' + (up ? fmtDate(up.date) : 'Sin cargar') + '</div><div class="sub">' + (up ? esc(up.area) + ' · ' + rel(up.date) + (up.conf ? '' : ' · sin confirmar') : 'Agregalo en Turnos') + '</div></div>';
+  if (S.trasplante) h += '<div class="card tile"><div class="lbl">Trasplante</div><div class="val">' + fmtDate(S.trasplante) + '</div><div class="sub">' + txText() + '</div></div>';
+  $('tiles').innerHTML = h;
+}
+
+function renderAlerts() {
+  const ll = latestLab(); if (!ll) { $('alerts').innerHTML = '<p class="muted">Todavía no hay laboratorios cargados.</p>'; return; }
+  const items = Object.entries(ll.values).map(([k, v]) => [k, v, S.analytes[k]]).filter(([k, v, a]) => a && ['high', 'low'].includes(status(a, v)));
+  if (!items.length) { $('alerts').innerHTML = '<p class="muted">Laboratorio del ' + fmtDate(ll.date) + ': todos los valores con rango están dentro de lo indicado por el laboratorio.</p>'; return; }
+  $('alerts').innerHTML = '<p class="muted" style="margin:0 0 10px">Laboratorio del ' + fmtDate(ll.date) + '. Tocá un valor para ver su evolución.</p><div class="alerts">' + items.map(([k, v, a]) => '<button type="button" class="alert" data-act="sel" data-k="' + k + '"><b>' + esc(a.name) + '</b><div class="big">' + fmtNum(v) + ' <span class="muted">' + esc(a.unit) + '</span></div><small>Rango: ' + rangeTxt(a) + '</small>' + chip(status(a, v)) + '</button>').join('') + '</div>';
+}
+
+function renderNow() {
+  const items = [], t = todayISO(), d = new Date(), nowM = d.getHours() * 60 + d.getMinutes(), log = S.log[t] || {};
+  S.meds.forEach(m => m.times.forEach(tm => { const p = tm.split(':').map(Number); if (p[0] * 60 + p[1] <= nowM && !log[m.id + '|' + tm]) items.push('Toma de las ' + tm + ' sin marcar: ' + esc(m.name) + (m.dose ? ' ' + esc(m.dose) : '')); }));
+  const upc = S.turnos.filter(x => { const dd = dayDiff(t, x.date); return dd >= 0 && dd <= 7; }).sort((a, b) => (a.date + (a.time || '')) < (b.date + (b.time || '')) ? -1 : 1);
+  upc.forEach(x => items.push('Turno de ' + esc(x.area) + ': ' + rel(x.date) + ' (' + fmtDate(x.date) + (x.time ? ' ' + esc(x.time) : '') + ')' + (x.conf ? '' : ' · sin confirmar')));
+  if (upc.length) { const nq = S.preguntas.filter(x => !x.done).length, np = S.pendientes.filter(x => !x.done).length, nr = S.recetas.filter(x => !x.done).length; if (nq + np + nr) items.push('Para llevar al control: ' + nq + (nq === 1 ? ' pregunta' : ' preguntas') + ', ' + np + (np === 1 ? ' pendiente' : ' pendientes') + ', ' + nr + ' receta(s) o planilla(s) sin resolver.'); }
+  if (d.getHours() >= 18 && !(S.activity || []).some(x => x.date === t)) items.push('Todavía no registraste actividad física hoy.');
+  $('now-alerts').innerHTML = items.length ? '<ul class="nw">' + items.map(i => '<li><i aria-hidden="true">!</i><span>' + i + '</span></li>').join('') + '</ul>' : '<p class="muted" style="margin:0"><b style="color:var(--goodtxt)">✓</b> Sin pendientes por ahora.</p>';
+}
+function renderGauge() {
+  const ll = latestLab(); if (!ll) { $('gauge').innerHTML = ''; return; }
+  const ent = Object.entries(ll.values).map(([k, v]) => [k, v, S.analytes[k]]).filter(([k, v, a]) => a && status(a, v) !== 'none');
+  const g = {}; ent.forEach(([k, v, a]) => { const x = g[a.group] = g[a.group] || {ok: 0, out: 0}; if (status(a, v) === 'ok') x.ok++; else x.out++; });
+  let h = '<h3 style="margin:0 0 6px;font-size:16px">Resumen por grupo · ' + fmtDate(ll.date) + '</h3><div>' + Object.entries(g).map(([n, x]) => '<div class="gr"><span>' + esc(n) + '</span><div class="gb">' + (x.ok ? '<i style="flex:' + x.ok + ';background:var(--good)"></i>' : '') + (x.out ? '<i style="flex:' + x.out + ';background:var(--warn)"></i>' : '') + '</div><span class="muted">' + (x.out ? x.out + ' fuera de ' + (x.ok + x.out) : 'todos dentro') + '</span></div>').join('') + '</div><p class="muted" style="margin:6px 0 0"><span style="color:var(--good)">■</span> dentro del rango · <span style="color:var(--warn)">■</span> fuera del rango</p>';
+  const off = ent.filter(([k, v, a]) => status(a, v) !== 'ok');
+  if (off.length) {
+    const W = 640, rh = 50, x0 = 240, x1 = 620, tmin = -0.6, tmax = 1.6, xo = t => x0 + (Math.min(Math.max(t, tmin), tmax) - tmin) / (tmax - tmin) * (x1 - x0);
+    let svg = '<svg viewBox="0 0 ' + W + ' ' + (off.length * rh + 8) + '" role="img" aria-label="Distancia de cada valor fuera de rango respecto de su rango de referencia">';
+    off.forEach(([k, v, a], i) => {
+      const y = i * rh + 24, span = (a.max - a.min) || Math.max(Math.abs(a.max), 1), tp = (v - a.min) / span, st = status(a, v);
+      svg += '<text x="0" y="' + (y - 4) + '" style="fill:var(--ink);font-size:13px">' + esc(a.name) + '</text><text x="0" y="' + (y + 13) + '">' + fmtNum(v) + ' ' + esc(a.unit) + ' · ' + ST[st][0] + ' ' + ST[st][1] + '</text>';
+      svg += '<rect x="' + xo(0) + '" y="' + (y - 7) + '" width="' + Math.max(xo(1) - xo(0), 2) + '" height="14" rx="3" fill="var(--tint)" stroke="var(--s1)" stroke-width="1"/>';
+      svg += '<text x="' + xo(0) + '" y="' + (y + 24) + '" text-anchor="middle">' + fmtNum(a.min) + '</text><text x="' + xo(1) + '" y="' + (y + 24) + '" text-anchor="middle">' + fmtNum(a.max) + '</text>';
+      const cx = xo(tp); svg += '<rect x="' + (cx - 6) + '" y="' + (y - 6) + '" width="12" height="12" transform="rotate(45 ' + cx + ' ' + y + ')" fill="var(--warn)" stroke="var(--surface)" stroke-width="2"/>';
+    });
+    h += '<h3 style="margin:18px 0 6px;font-size:16px">Qué tan lejos del rango</h3>' + svg + '</svg><p class="muted" style="margin:0">La banda celeste es el rango de referencia; el rombo es tu valor.</p>';
+  }
+  $('gauge').innerHTML = h;
+}
+function niceStep(x) { const p = Math.pow(10, Math.floor(Math.log10(x))), f = x / p; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * p; }
+function renderChart() {
+  const key = S.ui.sel, an = S.analytes[key]; if (!an) return;
+  $('an-unit').textContent = 'Unidad: ' + an.unit;
+  const pts = labs().filter(l => l.values[key] != null).map(l => ({d: l.date, v: l.values[key]}));
+  const hasR = an.min != null || an.max != null;
+  $('rng-box').hidden = !an.custom;
+  $('rng-min').value = an.min ?? ''; $('rng-max').value = an.max ?? '';
+  const W = 640, H = 260, m = {l: 52, r: 18, t: 18, b: 36}, pw = W - m.l - m.r, ph = H - m.t - m.b;
+  const vs = pts.map(p => p.v).concat([an.min, an.max].filter(x => x != null));
+  let lo = Math.min(...vs), hi = Math.max(...vs); if (!vs.length) { lo = 0; hi = 1; }
+  if (lo === hi) { lo -= 1; hi += 1; }
+  const padv = (hi - lo) * 0.18; let y0 = lo - padv, y1 = hi + padv; if (lo >= 0 && y0 < 0) y0 = 0;
+  const y = v => m.t + ph - (v - y0) / (y1 - y0) * ph;
+  const t0 = pts.length ? Date.parse(pts[0].d) : 0, t1 = pts.length ? Date.parse(pts[pts.length - 1].d) : 1;
+  const x = d => pts.length < 2 ? m.l + pw / 2 : m.l + (Date.parse(d) - t0) / (t1 - t0) * pw;
+  const step = niceStep((y1 - y0) / 4); let svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Evolución de ' + esc(an.name) + '">';
+  for (let v = Math.ceil(y0 / step) * step; v <= y1 + 1e-9; v += step) { const yy = y(v); svg += '<line x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + yy + '" y2="' + yy + '" stroke="var(--grid)"/><text x="' + (m.l - 8) + '" y="' + (yy + 4) + '" text-anchor="end">' + fmtNum(+v.toFixed(6)) + '</text>'; }
+  svg += '<line x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + (m.t + ph) + '" y2="' + (m.t + ph) + '" stroke="var(--axis)"/>';
+  if (hasR) {
+    const top = an.max != null ? y(an.max) : m.t, bot = an.min != null ? y(an.min) : m.t + ph;
+    svg += '<rect x="' + m.l + '" y="' + top + '" width="' + pw + '" height="' + Math.max(bot - top, 1) + '" fill="var(--tint)"/><text x="' + (m.l + 6) + '" y="' + (top + 14) + '">Rango de referencia</text>';
+  }
+  const shown = pts.length > 6 ? pts.filter((_, i) => i % Math.ceil(pts.length / 6) === 0) : pts;
+  shown.forEach(p => { svg += '<text x="' + x(p.d) + '" y="' + (H - 12) + '" text-anchor="middle">' + fmtDate(p.d).slice(0, 6) + p.d.slice(2, 4) + '</text>'; });
+  if (pts.length > 1) svg += '<polyline fill="none" stroke="var(--s1)" stroke-width="2" points="' + pts.map(p => x(p.d) + ',' + y(p.v)).join(' ') + '"/>';
+  pts.forEach((p, i) => {
+    const st = status(an, p.v), cx = x(p.d), cy = y(p.v), off = st === 'high' || st === 'low';
+    const mark = off ? '<rect x="' + (cx - 6) + '" y="' + (cy - 6) + '" width="12" height="12" transform="rotate(45 ' + cx + ' ' + cy + ')" fill="var(--warn)" stroke="var(--surface)" stroke-width="2"/>' : '<circle cx="' + cx + '" cy="' + cy + '" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/>';
+    svg += '<g tabindex="0" class="pt" data-i="' + i + '" data-x="' + cx + '" data-y="' + cy + '" aria-label="' + fmtDate(p.d) + ': ' + fmtNum(p.v) + ' ' + esc(an.unit) + ', ' + ST[st][1] + '"><circle cx="' + cx + '" cy="' + cy + '" r="16" fill="transparent"/>' + mark + '</g>';
+    if (i === pts.length - 1) svg += '<text x="' + cx + '" y="' + (cy - 12) + '" text-anchor="middle" style="fill:var(--ink);font-weight:600">' + fmtNum(p.v) + '</text>';
+  });
+  svg += '</svg>';
+  $('chart').innerHTML = svg; $('chart').dataset.w = W; $('chart').dataset.h = H;
+  $('chart')._pts = pts;
+  $('chart-note').textContent = !pts.length ? 'Todavía no hay resultados cargados para este estudio.' : pts.length === 1 ? 'Hay un solo resultado. Cuando cargues más fechas vas a ver la tendencia.' : '';
+  $('chart-table').innerHTML = pts.length ? '<table><thead><tr><th>Fecha</th><th>Resultado</th><th>Estado</th></tr></thead><tbody>' + pts.map(p => '<tr><td>' + fmtDate(p.d) + '</td><td class="n">' + fmtNum(p.v) + ' ' + esc(an.unit) + '</td><td>' + chip(status(an, p.v)) + '</td></tr>').join('') + '</tbody></table>' : '<p class="muted">Sin datos.</p>';
+}
+
+function showTip(g) {
+  const an = S.analytes[S.ui.sel], p = $('chart')._pts[+g.dataset.i], tip = $('tip'), W = +$('chart').dataset.w, H = +$('chart').dataset.h, st = status(an, p.v);
+  tip.innerHTML = '<b>' + fmtDate(p.d) + '</b><br>' + fmtNum(p.v) + ' ' + esc(an.unit) + '<br>' + ST[st][0] + ' ' + ST[st][1] + '<br><span class="muted">Rango: ' + rangeTxt(an) + '</span>';
+  tip.style.left = (+g.dataset.x / W * 100) + '%'; tip.style.top = (+g.dataset.y / H * 100) + '%'; tip.style.display = 'block';
+}
+
+let LABEDIT = null;
+function renderTable() {
+  const l = S.labs.find(x => x.date === tblDate);
+  $('del-lab').hidden = !l; $('del-lab').textContent = armed === 'del-lab' ? '¿Seguro? Tocá de nuevo para eliminar' : 'Eliminar este laboratorio';
+  if (!l) { $('tbl').innerHTML = '<p class="muted">Sin laboratorios.</p>'; return; }
+  let h = '<table><thead><tr><th>Estudio</th><th>Resultado</th><th>Rango</th><th>Estado</th><th></th></tr></thead><tbody>', g = '';
+  Object.entries(S.analytes).forEach(([k, a]) => {
+    if (l.values[k] == null) return;
+    if (a.group !== g) { g = a.group; h += '<tr class="g"><td colspan="5">' + esc(g) + '</td></tr>'; }
+    const st = status(a, l.values[k]), ed = LABEDIT === k;
+    h += '<tr><td>' + esc(a.name) + '</td><td class="n">' + (ed ? '<input id="lv-in" inputmode="decimal" size="7" value="' + l.values[k] + '"> ' : fmtNum(l.values[k]) + ' ') + esc(a.unit) + '</td><td class="n">' + rangeTxt(a) + '</td><td>' + chip(st) + '</td><td style="white-space:nowrap">' + (ed ? '<button class="link" type="button" data-act="lv-save" data-k="' + k + '">Guardar</button><button class="link" type="button" data-act="cancel">Cancelar</button><button class="link" type="button" data-act="lv-del" data-k="' + k + '">' + (armed === 'lvdel' + k ? '¿Seguro?' : 'Eliminar') + '</button>' : '<button class="link" type="button" data-act="lv-ed" data-k="' + k + '">Editar</button>') + '</td></tr>';
+  });
+  $('tbl').innerHTML = h + '</tbody></table>';
+}
+
+function slotsFor(date) { const out = []; S.meds.forEach(m => { if ((m.since || '0000') <= date) m.times.forEach(t => out.push(m.id + '|' + t)); }); return out; }
+function renderMeds() {
+  const t = todayISO();
+  if (!S.meds.length) { $('meds-today').innerHTML = '<p class="muted">Todavía no cargaste tu medicación. Agregala a la derecha.</p>'; $('meds-strip').innerHTML = '<p class="muted">Va a aparecer cuando cargues medicación.</p>'; $('meds-list').innerHTML = '<p class="muted">Sin medicación cargada.</p>'; return; }
+  const log = S.log[t] || {};
+  const rows = []; S.meds.forEach(m => m.times.forEach(tm => rows.push([tm, m])));
+  rows.sort((a, b) => a[0] < b[0] ? -1 : 1);
+  $('meds-today').innerHTML = '<div class="checks">' + rows.map(([tm, m]) => '<label><input type="checkbox" data-act="tick" data-k="' + m.id + '|' + tm + '"' + (log[m.id + '|' + tm] ? ' checked' : '') + '>' + tm + ' · ' + esc(m.name) + (m.dose ? ' · ' + esc(m.dose) : '') + '</label>').join('') + '</div>';
+  let days = '', done = 0, exp = 0;
+  for (let i = 13; i >= 0; i--) {
+    const d = addDays(t, -i), slots = slotsFor(d), lg = S.log[d] || {}, n = slots.filter(s => lg[s]).length, isT = d === t;
+    let st = 'none', sym = '–';
+    if (slots.length) { st = n === slots.length ? 'ok' : n === 0 ? 'none' : 'part'; sym = n + '/' + slots.length; if (!isT) { done += n; exp += slots.length; } }
+    days += '<div class="day" data-st="' + (isT ? 'today' : st) + '" style="' + (isT ? '' : '') + '" title="' + fmtDate(d) + '"><b>' + d.slice(8) + '</b>' + (st === 'ok' ? '✓ ' : st === 'part' ? '◐ ' : '') + sym + '</div>';
+  }
+  $('meds-strip').innerHTML = '<p class="muted" style="margin:4px 0 0">Cumplimiento previo a hoy: <b>' + (exp ? Math.round(done / exp * 100) + '%' : '—') + '</b></p><div class="strip">' + days + '</div>';
+  $('meds-list').innerHTML = '<ul class="meds">' + S.meds.map(m => '<li><span><b>' + esc(m.name) + '</b>' + (m.dose ? ' · ' + esc(m.dose) : '') + '<br><span class="muted">' + m.times.join(', ') + '</span></span><button class="link" type="button" data-act="del-med" data-k="' + m.id + '">' + (armed === 'del-med' + m.id ? '¿Seguro?' : 'Quitar') + '</button></li>').join('') + '</ul>';
+}
+
+const TYPES = {caminata: 'Caminata', bici: 'Bicicleta', fuerza: 'Fuerza'};
+function renderActivity() {
+  const t = todayISO(), A = S.activity || [], isC = x => x.type !== 'fuerza';
+  const sum = (d, f) => A.filter(x => x.date === d && f(x)).reduce((s, x) => s + x.min, 0);
+  const done = (n, lbl) => n ? '<span class="chip" data-st="ok"><i aria-hidden="true">✓</i>' + n + ' min</span>' : '<span class="chip" data-st="none"><i aria-hidden="true">–</i>Pendiente</span>';
+  $('act-today').innerHTML = '<div class="pair"><div><b>Cardio (bici o caminata)</b>' + done(sum(t, isC)) + '</div><div><b>Ejercicios de fuerza</b>' + done(sum(t, x => !isC(x))) + '</div></div>';
+  let rows = '', wc = 0, dc = 0, ds = 0;
+  [['Cardio', isC], ['Fuerza', x => !isC(x)]].forEach(([lbl, f]) => {
+    let cells = '';
+    for (let i = 13; i >= 0; i--) {
+      const d = addDays(t, -i), n = sum(d, f);
+      if (i < 7) { if (f === isC) { wc += n; if (n) dc++; } else if (n) ds++; }
+      cells += '<div class="day" data-st="' + (n ? 'ok' : 'none') + '" title="' + fmtDate(d) + '"><b>' + d.slice(8) + '</b>' + (n ? '✓ ' + n : '–') + '</div>';
+    }
+    rows += '<p class="muted" style="margin:6px 0 0">' + lbl + '</p><div class="strip s14">' + cells + '</div>';
+  });
+  $('act-strip').innerHTML = rows;
+  $('act-week').innerHTML = '<p class="muted" style="margin:0">Últimos 7 días: <b>' + wc + ' min</b> de cardio en <b>' + dc + '</b> ' + (dc === 1 ? 'día' : 'días') + ' · fuerza en <b>' + ds + '</b> ' + (ds === 1 ? 'día' : 'días') + '.</p>';
+  const recent = A.slice().sort((a, b) => a.date === b.date ? (a.id < b.id ? 1 : -1) : a.date < b.date ? 1 : -1).slice(0, 8);
+  $('act-list').innerHTML = recent.length ? '<ul class="meds">' + recent.map(x => '<li><span><b>' + fmtDate(x.date) + '</b> · ' + TYPES[x.type] + ' · ' + x.min + ' min' + (x.km ? ' · ' + fmtNum(x.km) + ' km' : '') + (x.note ? '<br><span class="muted">' + esc(x.note) + '</span>' : '') + '</span><button class="link" type="button" data-act="del-act" data-k="' + x.id + '">' + (armed === 'act' + x.id ? '¿Seguro?' : 'Quitar') + '</button></li>').join('') + '</ul>' : '<p class="muted">Todavía no registraste actividad.</p>';
+}
+
+function render() { fillSelects(); renderTiles(); renderNow(); renderAlerts(); renderGauge(); renderChart(); renderTable(); renderMeds(); renderActivity(); renderLists(); renderHist(); }
+
+const setSave = t => { $('save-state').textContent = t; };
+function commit() { S.ui.sel = $('an-sel').value || S.ui.sel; render(); setSave(persist() ? 'Guardado en este teléfono.' : 'No se pudo guardar en este teléfono.'); }
+const num = s => { const v = parseFloat(String(s).trim().replace(',', '.')); return isNaN(v) ? null : v; };
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b) return; const a = b.dataset.act, k = b.dataset.k;
+  if (a === 'sel') { S.ui.sel = k; showTab('lab'); fillSelects(); renderChart(); $('an-sel').scrollIntoView({behavior: 'smooth', block: 'center'}); }
+  else if (a === 'del-lab') { if (armed === 'del-lab') { S.labs = S.labs.filter(l => l.date !== tblDate); armed = null; tblDate = null; commit(); } else { armed = 'del-lab'; renderTable(); } }
+  else if (a === 'del-med') { if (armed === 'del-med' + k) { S.meds = S.meds.filter(m => m.id !== k); armed = null; commit(); } else { armed = 'del-med' + k; renderMeds(); } }
+  else if (a === 'del-act') { if (armed === 'act' + k) { S.activity = S.activity.filter(x => x.id !== k); armed = null; commit(); } else { armed = 'act' + k; renderActivity(); } }
+  else if (a === 'ed') { EDIT = {l: b.dataset.l, k}; renderList(b.dataset.l); }
+  else if (a === 'cancel') { const l = EDIT && EDIT.l; EDIT = null; TXEDIT = false; LABEDIT = null; if (l) renderList(l); renderTx(); renderTable(); }
+  else if (a === 'rm') { const l = b.dataset.l; if (armed === 'rm' + l + k) { S[l] = S[l].filter(x => x.id !== k); armed = null; commit(); } else { armed = 'rm' + l + k; renderList(l); } }
+  else if (a === 'tx-ed') { TXEDIT = true; renderTx(); }
+  else if (a === 'tx-del') { S.trasplante = null; TXEDIT = false; commit(); }
+  else if (a === 'lv-ed') { LABEDIT = k; armed = null; renderTable(); }
+  else if (a === 'lv-save') { const v = num($('lv-in').value), l = S.labs.find(x => x.date === tblDate); if (v != null && l) { l.values[k] = v; LABEDIT = null; commit(); } }
+  else if (a === 'lv-del') { if (armed === 'lvdel' + k) { const l = S.labs.find(x => x.date === tblDate); if (l) delete l.values[k]; armed = null; LABEDIT = null; commit(); } else { armed = 'lvdel' + k; renderTable(); } }
+});
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.dataset.act === 'chk') { const it = S[t.dataset.l].find(x => x.id === t.dataset.k); if (it) { it[LISTS[t.dataset.l].check] = t.checked; commit(); } }
+  else if (t.dataset.act === 'tick') { const d = todayISO(); S.log[d] = S.log[d] || {}; if (t.checked) S.log[d][t.dataset.k] = 1; else delete S.log[d][t.dataset.k]; commit(); }
+  else if (t.id === 'an-sel') { S.ui.sel = t.value; renderChart(); }
+  else if (t.id === 'tbl-date') { tblDate = t.value; armed = null; renderTable(); }
+  else if (t.id === 'lab-an') { $('new-an').hidden = t.value !== '__new'; }
+});
+const chartEl = $('chart');
+chartEl.addEventListener('mouseover', e => { const g = e.target.closest('.pt'); if (g) showTip(g); });
+chartEl.addEventListener('focusin', e => { const g = e.target.closest('.pt'); if (g) showTip(g); });
+chartEl.addEventListener('mouseleave', () => { $('tip').style.display = 'none'; });
+chartEl.addEventListener('focusout', () => { $('tip').style.display = 'none'; });
+
+$('lab-form').addEventListener('submit', e => {
+  e.preventDefault(); const msg = $('lab-msg'); msg.textContent = '';
+  const date = $('lab-date').value, v = num($('lab-val').value); let key = $('lab-an').value;
+  if (!date) { msg.textContent = 'Elegí la fecha del estudio.'; return; }
+  if (v == null) { msg.textContent = 'Escribí el resultado como número.'; return; }
+  if (key === '__new') {
+    const name = $('lab-name').value.trim(); if (!name) { msg.textContent = 'Escribí el nombre del estudio.'; return; }
+    key = 'c' + Date.now().toString(36);
+    S.analytes[key] = {name, unit: $('lab-unit').value.trim(), min: num($('lab-min').value), max: num($('lab-max').value), group: 'Otros estudios', custom: true};
+  }
+  let lab = S.labs.find(l => l.date === date); if (!lab) { lab = {date, values: {}}; S.labs.push(lab); }
+  lab.values[key] = v; S.ui.sel = key; tblDate = date;
+  ['lab-val', 'lab-name', 'lab-unit', 'lab-min', 'lab-max'].forEach(i => $(i).value = ''); $('new-an').hidden = true;
+  commit(); $('lab-an').value = key;
+});
+$('rng-form').addEventListener('submit', e => {
+  e.preventDefault(); const a = S.analytes[S.ui.sel]; if (!a) return;
+  a.min = num($('rng-min').value); a.max = num($('rng-max').value); commit();
+});
+$('med-form').addEventListener('submit', e => {
+  e.preventDefault(); const msg = $('med-msg'); msg.textContent = '';
+  const name = $('med-name').value.trim();
+  const times = [...new Set($('med-times').value.split(/[,;\s]+/).filter(Boolean).map(s => { const m = s.match(/^(\d{1,2}):(\d{2})$/); return m && +m[1] < 24 && +m[2] < 60 ? pad(+m[1]) + ':' + m[2] : null; }))];
+  if (!name) { msg.textContent = 'Escribí el nombre del medicamento.'; return; }
+  if (!times.length || times.includes(null)) { msg.textContent = 'Escribí los horarios con formato 08:00, 20:00.'; return; }
+  S.meds.push({id: 'm' + Date.now().toString(36), name, dose: $('med-dose').value.trim(), times: times.sort(), since: todayISO()});
+  ['med-name', 'med-dose', 'med-times'].forEach(i => $(i).value = ''); commit();
+});
+$('act-form').addEventListener('submit', e => {
+  e.preventDefault(); const msg = $('act-msg'); msg.textContent = '';
+  const date = $('act-date').value, min = num($('act-min').value);
+  if (!date) { msg.textContent = 'Elegí la fecha.'; return; }
+  if (min == null || min <= 0) { msg.textContent = 'Escribí los minutos como número.'; return; }
+  S.activity = S.activity || [];
+  S.activity.push({id: 'a' + Date.now().toString(36), date, type: $('act-type').value, min: Math.round(min), km: num($('act-km').value), note: $('act-note').value.trim()});
+  ['act-min', 'act-km', 'act-note'].forEach(i => $(i).value = ''); commit();
+});
+
+$('lab-date').value = todayISO(); $('act-date').value = todayISO();
+
+
+// ---------- listas editables ----------
+let EDIT = null, TXEDIT = false;
+const rel = iso => { const d = dayDiff(todayISO(), iso); return d === 0 ? 'hoy' : d > 0 ? 'en ' + d + (d === 1 ? ' día' : ' días') : 'hace ' + (-d) + (d === -1 ? ' día' : ' días'); };
+const LISTS = {
+  turnos: {fields: [{k: 'area', l: 'Área o especialidad', ph: 'ej. Psicología', list: 'areas', req: 1}, {k: 'date', l: 'Fecha', t: 'date', req: 1}, {k: 'time', l: 'Hora (opcional)', t: 'time'}, {k: 'note', l: 'Lugar o nota (opcional)', ph: 'ej. consultorio 3', w: 1}], add: 'Agregar turno', empty: 'Todavía no cargaste turnos.'},
+  preguntas: {fields: [{k: 'text', l: 'Pregunta', ph: 'ej. ¿Puedo viajar en febrero?', req: 1, w: 1}], check: 'done', checkLabel: 'Ya la hice', add: 'Agregar pregunta', empty: 'Anotá acá lo que quieras preguntar.'},
+  pendientes: {fields: [{k: 'text', l: 'Pendiente', ph: 'ej. llevar el pedido de ecografía', req: 1, w: 1}], check: 'done', checkLabel: 'Resuelto', add: 'Agregar pendiente', empty: 'No hay pendientes cargados.'},
+  recetas: {fields: [{k: 'tipo', l: 'Tipo', sel: ['Receta', 'Planilla', 'Otro']}, {k: 'text', l: 'Detalle', ph: 'ej. receta de tacrolimus', req: 1, w: 1}], check: 'done', checkLabel: 'Resuelto', add: 'Agregar', empty: 'No hay recetas ni planillas cargadas.'},
+  estudios: {fields: [{k: 'tipo', l: 'Tipo de estudio', ph: 'ej. Ecografía renal', req: 1}, {k: 'date', l: 'Fecha', t: 'date'}, {k: 'desc', l: 'Descripción o resultado', ta: 1, w: 1}], add: 'Agregar estudio', empty: 'Todavía no cargaste estudios complementarios.'},
+  meds: {box: 'meds-list', noAdd: 1, fields: [{k: 'name', l: 'Medicamento', req: 1}, {k: 'dose', l: 'Dosis'}, {k: 'times', l: 'Horarios', ph: '08:00, 20:00', req: 1}], empty: 'Sin medicación cargada.'},
+  activity: {box: 'act-list', noAdd: 1, fields: [{k: 'date', l: 'Fecha', t: 'date', req: 1}, {k: 'type', l: 'Tipo', sel: [['caminata', 'Caminata'], ['bici', 'Bicicleta'], ['fuerza', 'Ejercicios de fuerza']]}, {k: 'min', l: 'Minutos', num: 1, req: 1}, {k: 'km', l: 'Km (opcional)', num: 1}, {k: 'note', l: 'Nota (opcional)', w: 1}], empty: 'Todavía no registraste actividad.'}
+};
+function fld(f, v) {
+  const val = v == null ? '' : v; let inp;
+  if (f.sel) inp = '<select name="' + f.k + '">' + f.sel.map(o => { const a = Array.isArray(o) ? o : [o, o]; return '<option value="' + esc(a[0]) + '"' + (a[0] == val ? ' selected' : '') + '>' + esc(a[1]) + '</option>'; }).join('') + '</select>';
+  else if (f.ta) inp = '<textarea name="' + f.k + '" rows="3">' + esc(val) + '</textarea>';
+  else inp = '<input name="' + f.k + '" type="' + (f.t || 'text') + '" value="' + esc(val) + '"' + (f.ph ? ' placeholder="' + esc(f.ph) + '"' : '') + (f.list ? ' list="' + f.list + '"' : '') + (f.num ? ' inputmode="decimal" size="6"' : '') + '>';
+  return '<label' + (f.w ? ' style="flex:1;min-width:200px"' : '') + '>' + esc(f.l) + inp + '</label>';
+}
+const toForm = (n, it) => n === 'meds' ? {name: it.name, dose: it.dose, times: it.times.join(', ')} : it;
+function showItem(n, it) {
+  if (n === 'turnos') return '<b>' + esc(it.area) + '</b> · ' + fmtDate(it.date) + (it.time ? ' ' + esc(it.time) : '') + ' <span class="muted">(' + rel(it.date) + ')</span>' + (it.note ? '<br><span class="muted">' + esc(it.note) + '</span>' : '') + '<label class="cf"><input type="checkbox" data-act="chk" data-l="turnos" data-k="' + it.id + '"' + (it.conf ? ' checked' : '') + '> Turno confirmado</label>';
+  if (n === 'recetas') return '<span class="chk"><input type="checkbox" data-act="chk" data-l="recetas" data-k="' + it.id + '"' + (it.done ? ' checked' : '') + ' aria-label="Resuelto"><span><span class="chip" data-st="none">' + esc(it.tipo || 'Receta') + '</span> ' + esc(it.text) + '</span></span>';
+  if (n === 'estudios') return '<b>' + esc(it.tipo) + '</b>' + (it.date ? ' · ' + fmtDate(it.date) : '') + (it.desc ? '<div class="wrapt muted">' + esc(it.desc) + '</div>' : '');
+  if (n === 'meds') return '<b>' + esc(it.name) + '</b>' + (it.dose ? ' · ' + esc(it.dose) : '') + '<br><span class="muted">' + it.times.join(', ') + '</span>';
+  if (n === 'activity') return '<b>' + fmtDate(it.date) + '</b> · ' + TYPES[it.type] + ' · ' + it.min + ' min' + (it.km ? ' · ' + fmtNum(it.km) + ' km' : '') + (it.note ? '<br><span class="muted">' + esc(it.note) + '</span>' : '');
+  return '<span class="chk"><input type="checkbox" data-act="chk" data-l="' + n + '" data-k="' + it.id + '"' + (it.done ? ' checked' : '') + ' aria-label="' + esc(LISTS[n].checkLabel) + '"><span>' + esc(it.text) + '</span></span>';
+}
+function renderList(n) {
+  const L = LISTS[n], box = $(L.box || 'list-' + n); if (!box) return;
+  let arr = (S[n] || []).slice(); const t = todayISO();
+  if (n === 'turnos') arr.sort((a, b) => (a.date + (a.time || '')) < (b.date + (b.time || '')) ? -1 : 1);
+  if (n === 'estudios') arr.sort((a, b) => (b.date || '') < (a.date || '') ? -1 : 1);
+  if (n === 'activity') arr = arr.sort((a, b) => a.date === b.date ? (a.id < b.id ? 1 : -1) : a.date < b.date ? 1 : -1).slice(0, 8);
+  const row = it => {
+    if (EDIT && EDIT.l === n && EDIT.k === it.id) { const v = toForm(n, it); return '<li class="editing"><form data-form="' + n + '" data-id="' + it.id + '"><div class="row">' + L.fields.map(f => fld(f, v[f.k])).join('') + '</div><div class="row" style="margin-top:8px"><button class="primary" type="submit">Guardar</button><button type="button" data-act="cancel">Cancelar</button></div><div class="err" data-err role="alert"></div></form></li>'; }
+    return '<li' + (L.check && it[L.check] ? ' class="done"' : '') + '><span class="body">' + showItem(n, it) + '</span><span class="acts"><button class="link" type="button" data-act="ed" data-l="' + n + '" data-k="' + it.id + '">Editar</button><button class="link" type="button" data-act="rm" data-l="' + n + '" data-k="' + it.id + '">' + (armed === 'rm' + n + it.id ? '¿Seguro?' : 'Quitar') + '</button></span></li>';
+  };
+  const ul = a => a.length ? '<ul class="meds">' + a.map(row).join('') + '</ul>' : '';
+  let h;
+  if (n === 'turnos') { const up = arr.filter(x => x.date >= t), past = arr.filter(x => x.date < t).reverse(); h = ul(up) + (past.length ? '<details><summary>Turnos anteriores (' + past.length + ')</summary>' + ul(past) + '</details>' : '') || ''; if (!arr.length) h = '<p class="muted">' + L.empty + '</p>'; else if (!up.length) h = '<p class="muted">No hay turnos próximos.</p>' + h; }
+  else h = arr.length ? ul(arr) : '<p class="muted">' + L.empty + '</p>';
+  if (!L.noAdd) h += '<form data-form="' + n + '" data-id="" style="margin-top:12px"><div class="row">' + L.fields.map(f => fld(f, '')).join('') + '<button class="primary" type="submit">' + L.add + '</button></div><div class="err" data-err role="alert"></div></form>';
+  box.innerHTML = h;
+}
+function renderLists() { ['turnos', 'preguntas', 'pendientes', 'recetas', 'estudios', 'meds', 'activity'].forEach(renderList); renderTx(); }
+function readForm(n, form) {
+  const L = LISTS[n], fd = new FormData(form), o = {};
+  L.fields.forEach(f => { const v = String(fd.get(f.k) == null ? '' : fd.get(f.k)).trim(); o[f.k] = f.num ? (v ? num(v) : null) : v; });
+  for (const f of L.fields) if (f.req && (o[f.k] === '' || o[f.k] == null)) return {err: 'Completá: ' + f.l + '.'};
+  if (n === 'meds') { const tm = [...new Set(o.times.split(/[,;\s]+/).filter(Boolean).map(s => { const m = s.match(/^(\d{1,2}):(\d{2})$/); return m && +m[1] < 24 && +m[2] < 60 ? pad(+m[1]) + ':' + m[2] : null; }))]; if (!tm.length || tm.includes(null)) return {err: 'Escribí los horarios con formato 08:00, 20:00.'}; o.times = tm.sort(); }
+  if (n === 'activity') { if (!(o.min > 0)) return {err: 'Escribí los minutos como número.'}; o.min = Math.round(o.min); }
+  return {o};
+}
+document.addEventListener('submit', e => {
+  const f = e.target.closest && e.target.closest('form[data-form], form[data-tx]'); if (!f) return; e.preventDefault();
+  if (f.hasAttribute('data-tx')) { const v = f.querySelector('input').value; if (!v) return; S.trasplante = v; TXEDIT = false; commit(); return; }
+  const n = f.dataset.form, id = f.dataset.id, r = readForm(n, f), err = f.querySelector('[data-err]');
+  if (r.err) { err.textContent = r.err; return; }
+  if (id) Object.assign(S[n].find(x => x.id === id) || {}, r.o);
+  else { const it = Object.assign({id: uid()}, r.o); if (n === 'turnos') it.conf = false; else if (LISTS[n].check) it.done = false; if (n === 'meds') it.since = todayISO(); S[n].push(it); }
+  EDIT = null; commit();
+});
+// ---------- trasplante ----------
+function ymd(a, b) { const A = new Date(a + 'T12:00:00'), B = new Date(b + 'T12:00:00'); let y = B.getFullYear() - A.getFullYear(), m = B.getMonth() - A.getMonth(), d = B.getDate() - A.getDate(); if (d < 0) { m--; d += new Date(B.getFullYear(), B.getMonth(), 0).getDate(); } if (m < 0) { y--; m += 12; } return {y, m, d}; }
+function txText() { if (!S.trasplante) return ''; if (dayDiff(S.trasplante, todayISO()) < 0) return 'revisá la fecha'; const r = ymd(S.trasplante, todayISO()), p = []; if (r.y) p.push(r.y + (r.y === 1 ? ' año' : ' años')); if (r.m) p.push(r.m + (r.m === 1 ? ' mes' : ' meses')); if (r.d || !p.length) p.push(r.d + (r.d === 1 ? ' día' : ' días')); return 'hace ' + p.join(', '); }
+function renderTx() {
+  const box = $('tx-card');
+  if (TXEDIT) box.innerHTML = '<form data-tx class="row"><label>Fecha de trasplante <input type="date" value="' + esc(S.trasplante || '') + '"></label><button class="primary" type="submit">Guardar</button><button type="button" data-act="cancel">Cancelar</button>' + (S.trasplante ? '<button type="button" class="link" data-act="tx-del">Quitar fecha</button>' : '') + '</form>';
+  else if (S.trasplante) box.innerHTML = '<div class="row" style="align-items:center;justify-content:space-between"><div><div class="muted">Fecha de trasplante</div><div class="big2">' + fmtDate(S.trasplante) + '</div><div class="muted">' + txText() + '</div></div><button type="button" data-act="tx-ed">Editar</button></div>';
+  else box.innerHTML = '<div class="row" style="align-items:center;justify-content:space-between"><span class="muted">Todavía no cargaste la fecha de tu trasplante.</span><button type="button" data-act="tx-ed">Agregar fecha</button></div>';
+}
+// ---------- sumar datos (archivo de unión) ----------
+function mergeIn(x) {
+  Object.entries(x.analytes || {}).forEach(([k, a]) => { if (!S.analytes[k]) S.analytes[k] = a; });
+  (x.labs || []).forEach(l => { let t = S.labs.find(z => z.date === l.date); if (!t) { t = {date: l.date, values: {}}; S.labs.push(t); } Object.entries(l.values || {}).forEach(([k, v]) => { if (t.values[k] == null) t.values[k] = v; }); });
+  ['estudios', 'turnos', 'preguntas', 'pendientes', 'recetas', 'meds', 'activity'].forEach(n => (x[n] || []).forEach(it => { if (!S[n].some(z => z.id === it.id)) S[n].push(it); }));
+  if (x.trasplante && !S.trasplante) S.trasplante = x.trasplante;
+}
+
+const TABS = ['inicio', 'lab', 'med', 'act', 'ctl', 'est', 'mas'];
+function showTab(t) {
+  if (!TABS.includes(t)) t = 'inicio';
+  document.querySelectorAll('[data-tab]').forEach(e => { e.hidden = e.dataset.tab !== t; });
+  document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-current', b.dataset.go === t ? 'page' : 'false'));
+  try { history.replaceState(null, '', '#' + t); } catch (e) {}
+  window.scrollTo && window.scrollTo(0, 0);
+}
+function bars(groups, ymax, colors, ylab) {
+  const W = 640, H = 220, m = {l: 40, r: 10, t: 12, b: 28}, pw = W - m.l - m.r, ph = H - m.t - m.b;
+  const step = niceStep((ymax || 1) / 4), top = Math.max(Math.ceil((ymax || 1) / step) * step, step), y = v => m.t + ph - v / top * ph;
+  let s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(ylab) + '">';
+  for (let v = 0; v <= top + 1e-9; v += step) s += '<line x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="var(--grid)"/><text x="' + (m.l - 6) + '" y="' + (y(v) + 4) + '" text-anchor="end">' + fmtNum(+v.toFixed(6)) + '</text>';
+  s += '<line x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + y(0) + '" y2="' + y(0) + '" stroke="var(--axis)"/>';
+  const bw = pw / groups.length, w = Math.max(Math.min(bw * 0.7, 28), 3), every = Math.ceil(groups.length / 8);
+  groups.forEach((g, i) => {
+    const cx = m.l + bw * (i + 0.5); let acc = 0;
+    g.parts.forEach((v, k) => { if (v > 0) { const y1 = y(acc + v), y0 = y(acc), gap = acc > 0 ? 2 : 0; s += '<rect x="' + (cx - w / 2) + '" y="' + y1 + '" width="' + w + '" height="' + Math.max(y0 - y1 - gap, 1) + '" rx="3" fill="' + colors[k] + '"><title>' + esc(g.tip) + '</title></rect>'; acc += v; } });
+    if (!acc) s += '<rect x="' + (cx - w / 2) + '" y="' + (y(0) - 14) + '" width="' + w + '" height="14" fill="transparent"><title>' + esc(g.tip) + '</title></rect>';
+    if (i % every === 0) s += '<text x="' + cx + '" y="' + (H - 8) + '" text-anchor="middle">' + g.label + '</text>';
+  });
+  return s + '</svg>';
+}
+function renderHist() {
+  const R = S.ui.range || 30, t = todayISO(), days = Array.from({length: R}, (_, i) => addDays(t, -(R - 1 - i))), stepN = R > 30 ? 7 : 1, bk = [];
+  for (let i = 0; i < days.length; i += stepN) bk.push(days.slice(i, i + stepN));
+  document.querySelectorAll('.seg button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.r === R)));
+  const lab = b => fmtDate(b[0]).slice(0, 5), per = b => stepN > 1 ? 'semana del ' + fmtDate(b[0]).slice(0, 5) : fmtDate(b[0]);
+  // medicación
+  let td = 0, te = 0;
+  const mg = bk.map(b => { let tk = 0, ex = 0; b.forEach(d => { const sl = slotsFor(d), lg = S.log[d] || {}; ex += sl.length; tk += sl.filter(x => lg[x]).length; }); td += tk; te += ex; return {label: lab(b), parts: [ex ? Math.round(tk / ex * 100) : 0], tip: per(b) + ': ' + (ex ? tk + ' de ' + ex + ' tomas (' + Math.round(tk / ex * 100) + '%)' : 'sin tomas programadas')}; });
+  $('hist-med').innerHTML = !S.meds.length ? '<p class="muted">Cargá tu medicación para ver el cumplimiento.</p>' : '<p class="muted" style="margin:0 0 4px">Cumplimiento en el período: <b>' + (te ? Math.round(td / te * 100) + '%' : '—') + '</b> (' + td + ' de ' + te + ' tomas). Cada barra es el porcentaje de tomas marcadas' + (stepN > 1 ? ' por semana.' : ' por día.') + '</p>' + bars(mg, 100, ['var(--good)'], 'Cumplimiento de la medicación en porcentaje');
+  // actividad
+  const A = S.activity || []; let tc = 0, tf = 0, dd = 0;
+  const ag = bk.map(b => { let c = 0, f = 0; b.forEach(d => { A.filter(x => x.date === d).forEach(x => { if (x.type === 'fuerza') f += x.min; else c += x.min; }); }); tc += c; tf += f; if (c + f) dd++; return {label: lab(b), parts: [c, f], tip: per(b) + ': cardio ' + c + ' min, fuerza ' + f + ' min'}; });
+  const mx = Math.max(0, ...ag.map(g => g.parts[0] + g.parts[1]));
+  $('hist-act').innerHTML = !A.length ? '<p class="muted">Registrá tu primera actividad para ver el gráfico.</p>' : '<p class="muted" style="margin:0 0 4px">En el período: <b>' + tc + ' min</b> de cardio y <b>' + tf + ' min</b> de fuerza.</p>' + bars(ag, mx, ['var(--s1)', 'var(--good)'], 'Minutos de actividad física') + '<p class="leg"><span style="color:var(--s1)">■</span> Cardio (bici o caminata) · <span style="color:var(--good)">■</span> Fuerza · minutos' + (stepN > 1 ? ' por semana' : ' por día') + '</p>';
+}
+document.addEventListener('click', e => {
+  const g = e.target.closest('[data-go]'); if (g) { showTab(g.dataset.go); return; }
+  const r = e.target.closest('.seg button'); if (r) { S.ui.range = +r.dataset.r; persist(); renderHist(); }
+});
+addEventListener('hashchange', () => showTab(location.hash.slice(1)));
+render(); showTab((typeof location !== 'undefined' ? location.hash : '').slice(1)); setInterval(renderNow, 60000);
+$('btn-export').addEventListener('click', () => { const b = new Blob([JSON.stringify(S)], {type: 'application/json'}), a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'copia-mi-salud-' + todayISO() + '.json'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); $('bk-msg').textContent = 'Copia descargada.'; });
+$('btn-import').addEventListener('click', () => $('file-in').click());
+$('file-in').addEventListener('change', e => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { try { const x = JSON.parse(r.result); if (!x || !Array.isArray(x.labs) || typeof x.analytes !== 'object') throw 0; if (x.merge === true) { mergeIn(x); $('bk-msg').textContent = 'Datos sumados a los que ya tenías.'; } else { S = normalize(x); $('bk-msg').textContent = 'Copia cargada.'; } persist(); tblDate = null; render(); } catch (err) { $('bk-msg').textContent = 'Ese archivo no parece una copia válida.'; } }; r.readAsText(f); e.target.value = ''; });
+const notifLabel = () => { $('btn-notif').textContent = S.notif ? 'Desactivar avisos de medicación' : 'Activar avisos de medicación'; };
+$('btn-notif').addEventListener('click', async () => { if (!S.notif) { if (!('Notification' in window)) { $('bk-msg').textContent = 'Este navegador no permite avisos.'; return; } const p = await Notification.requestPermission(); if (p !== 'granted') { $('bk-msg').textContent = 'No diste permiso para avisos.'; return; } S.notif = true; $('bk-msg').textContent = 'Avisos activados.'; } else { S.notif = false; $('bk-msg').textContent = 'Avisos desactivados.'; } persist(); notifLabel(); });
+const sent = {};
+async function ping() {
+  if (!S.notif || typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
+  const d = new Date(), t = todayISO(), hm = pad(d.getHours()) + ':' + pad(d.getMinutes()), log = S.log[t] || {}, names = [];
+  S.meds.forEach(m => m.times.forEach(tm => { if (tm === hm && !log[m.id + '|' + tm]) names.push(m.name + (m.dose ? ' ' + m.dose : '')); }));
+  if (!names.length || sent[t + hm]) return; sent[t + hm] = 1;
+  const title = 'Hora de tu medicación (' + hm + ')', body = names.join(', ');
+  try { const reg = await navigator.serviceWorker.getRegistration(); if (reg) reg.showNotification(title, {body, icon: 'icon-192.png', tag: 'med-' + hm}); else new Notification(title, {body}); } catch (e) {}
+}
+notifLabel(); setInterval(ping, 20000);
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+
+</script>
+
+
+</body>
+</html>
