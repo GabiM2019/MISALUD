@@ -112,7 +112,7 @@ textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var
 
 <div class="wrap">
 <header>
-  <h1>Salud y Bienestar</h1>
+  <div data-dyn id="title-box"><h1>Salud y Bienestar</h1></div>
   <p>Laboratorio, medicación, actividad física, turnos y estudios en un solo lugar. Tus datos se guardan solo en este teléfono.</p>
   <div id="save-state" role="status" aria-live="polite"></div>
 </header>
@@ -510,7 +510,7 @@ function renderActivity() {
   $('act-list').innerHTML = recent.length ? '<ul class="meds">' + recent.map(x => '<li><span><b>' + fmtDate(x.date) + '</b> · ' + TYPES[x.type] + ' · ' + x.min + ' min' + (x.km ? ' · ' + fmtNum(x.km) + ' km' : '') + (x.note ? '<br><span class="muted">' + esc(x.note) + '</span>' : '') + '</span><button class="link" type="button" data-act="del-act" data-k="' + x.id + '">' + (armed === 'act' + x.id ? '¿Seguro?' : 'Quitar') + '</button></li>').join('') + '</ul>' : '<p class="muted">Todavía no registraste actividad.</p>';
 }
 
-function render() { fillSelects(); renderTiles(); renderNow(); renderAlerts(); renderGauge(); renderChart(); renderTable(); renderMeds(); renderActivity(); renderLists(); renderHist(); }
+function render() { fillSelects(); renderTiles(); renderNow(); renderAlerts(); renderGauge(); renderChart(); renderTable(); renderMeds(); renderActivity(); renderLists(); renderHist(); renderTitle(); }
 
 const setSave = t => { $('save-state').textContent = t; };
 function commit() { S.ui.sel = $('an-sel').value || S.ui.sel; render(); setSave(persist() ? 'Guardado en este teléfono.' : 'No se pudo guardar en este teléfono.'); }
@@ -523,7 +523,9 @@ document.addEventListener('click', e => {
   else if (a === 'del-med') { if (armed === 'del-med' + k) { S.meds = S.meds.filter(m => m.id !== k); armed = null; commit(); } else { armed = 'del-med' + k; renderMeds(); } }
   else if (a === 'del-act') { if (armed === 'act' + k) { S.activity = S.activity.filter(x => x.id !== k); armed = null; commit(); } else { armed = 'act' + k; renderActivity(); } }
   else if (a === 'ed') { EDIT = {l: b.dataset.l, k}; renderList(b.dataset.l); }
-  else if (a === 'cancel') { const l = EDIT && EDIT.l; EDIT = null; TXEDIT = false; LABEDIT = null; if (l) renderList(l); renderTx(); renderTable(); }
+  else if (a === 'cancel') { const l = EDIT && EDIT.l; EDIT = null; TXEDIT = false; TITLEEDIT = false; LABEDIT = null; if (l) renderList(l); renderTx(); renderTable(); renderTitle(); }
+  else if (a === 'title-ed') { TITLEEDIT = true; renderTitle(); const i = document.querySelector && document.querySelector('#title-box input'); if (i && i.focus) i.focus(); }
+  else if (a === 'title-reset') { delete S.ui.title; TITLEEDIT = false; commit(); }
   else if (a === 'rm') { const l = b.dataset.l; if (armed === 'rm' + l + k) { S[l] = S[l].filter(x => x.id !== k); armed = null; commit(); } else { armed = 'rm' + l + k; renderList(l); } }
   else if (a === 'tx-ed') { TXEDIT = true; renderTx(); }
   else if (a === 'tx-del') { S.trasplante = null; TXEDIT = false; commit(); }
@@ -587,7 +589,7 @@ $('lab-date').value = todayISO(); $('act-date').value = todayISO();
 
 
 // ---------- listas editables ----------
-let EDIT = null, TXEDIT = false;
+let EDIT = null, TXEDIT = false, TITLEEDIT = false;
 const rel = iso => { const d = dayDiff(todayISO(), iso); return d === 0 ? 'hoy' : d > 0 ? 'en ' + d + (d === 1 ? ' día' : ' días') : 'hace ' + (-d) + (d === -1 ? ' día' : ' días'); };
 const LISTS = {
   turnos: {fields: [{k: 'area', l: 'Área o especialidad', ph: 'ej. Psicología', list: 'areas', req: 1}, {k: 'date', l: 'Fecha', t: 'date', req: 1}, {k: 'time', l: 'Hora (opcional)', t: 'time'}, {k: 'note', l: 'Lugar o nota (opcional)', ph: 'ej. consultorio 3', w: 1}], add: 'Agregar turno', empty: 'Todavía no cargaste turnos.'},
@@ -641,7 +643,8 @@ function readForm(n, form) {
   return {o};
 }
 document.addEventListener('submit', e => {
-  const f = e.target.closest && e.target.closest('form[data-form], form[data-tx]'); if (!f) return; e.preventDefault();
+  const f = e.target.closest && e.target.closest('form[data-form], form[data-tx], form[data-title]'); if (!f) return; e.preventDefault();
+  if (f.hasAttribute('data-title')) { const v = f.querySelector('input').value.trim(); if (v) S.ui.title = v; TITLEEDIT = false; commit(); return; }
   if (f.hasAttribute('data-tx')) { const v = f.querySelector('input').value; if (!v) return; S.trasplante = v; TXEDIT = false; commit(); return; }
   const n = f.dataset.form, id = f.dataset.id, r = readForm(n, f), err = f.querySelector('[data-err]');
   if (r.err) { err.textContent = r.err; return; }
@@ -649,6 +652,11 @@ document.addEventListener('submit', e => {
   else { const it = Object.assign({id: uid()}, r.o); if (n === 'turnos') it.conf = false; else if (LISTS[n].check) it.done = false; if (n === 'meds') it.since = todayISO(); S[n].push(it); }
   EDIT = null; commit();
 });
+// ---------- título editable ----------
+function renderTitle() {
+  const t = S.ui.title || 'Salud y Bienestar', box = $('title-box'); document.title = t;
+  box.innerHTML = TITLEEDIT ? '<form data-title class="row"><label>Título de la app <input maxlength="60" value="' + esc(t) + '"></label><button class="primary" type="submit">Guardar</button><button type="button" data-act="cancel">Cancelar</button><button type="button" class="link" data-act="title-reset">Volver al original</button></form>' : '<div class="row" style="align-items:center"><h1>' + esc(t) + '</h1><button type="button" class="link" data-act="title-ed">Editar título</button></div>';
+}
 // ---------- trasplante ----------
 function ymd(a, b) { const A = new Date(a + 'T12:00:00'), B = new Date(b + 'T12:00:00'); let y = B.getFullYear() - A.getFullYear(), m = B.getMonth() - A.getMonth(), d = B.getDate() - A.getDate(); if (d < 0) { m--; d += new Date(B.getFullYear(), B.getMonth(), 0).getDate(); } if (m < 0) { y--; m += 12; } return {y, m, d}; }
 function txText() { if (!S.trasplante) return ''; if (dayDiff(S.trasplante, todayISO()) < 0) return 'revisá la fecha'; const r = ymd(S.trasplante, todayISO()), p = []; if (r.y) p.push(r.y + (r.y === 1 ? ' año' : ' años')); if (r.m) p.push(r.m + (r.m === 1 ? ' mes' : ' meses')); if (r.d || !p.length) p.push(r.d + (r.d === 1 ? ' día' : ' días')); return 'hace ' + p.join(', '); }
